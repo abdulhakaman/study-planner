@@ -38,7 +38,7 @@ def print_tasks(tasks: List[Task], all_tasks: List[Task]) -> None:
         print("No tasks to show.")
         return
     for t in tasks:
-        number = all_tasks.index(t) + 1
+        number = next(i for i, x in enumerate(all_tasks, 1) if x is t)
         print(f"[{number}] {t.title} ({t.course}) due {t.due} "
               f"| priority {priority_score(t)}")
 
