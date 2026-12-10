@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import json
+import re
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -19,6 +20,35 @@ from typing import List
 from src.planner import Task, due_soon, priority_score, sort_tasks
 
 DATA_FILE = Path("tasks.json")
+
+
+def parse_date(text: str) -> date:
+    """Turn 'YYYY-MM-DD' into a date, or exit with a clear message."""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        try:
+            return date.fromisoformat(text)
+        except ValueError:
+            pass
+    raise SystemExit("Invalid date. Use YYYY-MM-DD, for example 2026-12-01.")
+
+
+def difficulty_type(text: str) -> int:
+    """argparse type: a whole number from 1 to 5."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if not 1 <= value <= 5:
+        raise argparse.ArgumentTypeError("Difficulty must be a number from 1 to 5.")
+    return value
+
+
+def clean_text(text: str, field: str) -> str:
+    """Remove extra spaces and refuse empty text."""
+    text = text.strip()
+    if not text:
+        raise SystemExit(f"The {field} cannot be empty.")
+    return text
 
 
 def load_tasks(path: Path = DATA_FILE) -> List[Task]:
@@ -51,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("title")
     add.add_argument("course")
     add.add_argument("due", help="Due date as YYYY-MM-DD")
-    add.add_argument("--difficulty", type=int, default=3, choices=range(1, 6))
+    add.add_argument("--difficulty", type=difficulty_type, default=3)
 
     sub.add_parser("list", help="List unfinished tasks by priority")
 
@@ -69,7 +99,7 @@ def build_parser() -> argparse.ArgumentParser:
     edit.add_argument("--title")
     edit.add_argument("--course")
     edit.add_argument("--due", help="New due date as YYYY-MM-DD")
-    edit.add_argument("--difficulty", type=int, choices=range(1, 6))
+    edit.add_argument("--difficulty", type=difficulty_type)
 
     return parser
 
@@ -79,8 +109,10 @@ def main(argv=None) -> None:
     tasks = load_tasks()
 
     if args.command == "add":
-        tasks.append(Task(args.title, args.course,
-                          date.fromisoformat(args.due), args.difficulty))
+        title = clean_text(args.title, "title")
+        course = clean_text(args.course, "course")
+        due = parse_date(args.due)
+        tasks.append(Task(title, course, due, args.difficulty))
         save_tasks(tasks)
         print("Task added.")
     elif args.command == "list":
@@ -103,13 +135,13 @@ def main(argv=None) -> None:
         if not 1 <= args.number <= len(tasks):
             raise SystemExit("No task with that number.")
         task = tasks[args.number - 1]
-        if args.title:
-            task.title = args.title
-        if args.course:
-            task.course = args.course
-        if args.due:
-            task.due = date.fromisoformat(args.due)
-        if args.difficulty:
+        if args.title is not None:
+            task.title = clean_text(args.title, "title")
+        if args.course is not None:
+            task.course = clean_text(args.course, "course")
+        if args.due is not None:
+            task.due = parse_date(args.due)
+        if args.difficulty is not None:
             task.difficulty = args.difficulty
         save_tasks(tasks)
         print("Task updated.")
