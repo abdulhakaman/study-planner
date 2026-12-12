@@ -41,3 +41,13 @@ def test_edit_with_bad_number_exits():
     add_two_tasks()
     with pytest.raises(SystemExit):
         main(["edit", "9", "--title", "X"])
+
+
+def test_list_gives_identical_tasks_different_numbers(capsys):
+    main(["add", "Essay", "History", "2026-12-10"])
+    main(["add", "Essay", "History", "2026-12-10"])
+    capsys.readouterr()
+    main(["list"])
+    output = capsys.readouterr().out
+    assert "[1]" in output
+    assert "[2]" in output
