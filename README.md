@@ -1,5 +1,7 @@
 # Student Task and Study Planner
 
+[![Tests](https://github.com/abdulhakaman/study-planner/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/abdulhakaman/study-planner/actions/workflows/tests.yml)
+
 A small Python app that helps students track courses, assignments and deadlines. It shows what is due soon and gives every task a priority score so you know what to work on first.
 
 Course project for **Software Engineering Tools and Practices**.
