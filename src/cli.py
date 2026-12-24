@@ -54,8 +54,14 @@ def clean_text(text: str, field: str) -> str:
 def load_tasks(path: Path = DATA_FILE) -> List[Task]:
     if not path.exists():
         return []
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    return [Task(**{**item, "due": date.fromisoformat(item["due"])}) for item in raw]
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return [Task(**{**item, "due": date.fromisoformat(item["due"])}) for item in raw]
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+        raise SystemExit(
+            f"Could not read {path}. The file is damaged. "
+            "Fix it or delete it to start again."
+        )
 
 
 def save_tasks(tasks: List[Task], path: Path = DATA_FILE) -> None:
